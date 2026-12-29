@@ -25,7 +25,7 @@ produces identical results across both compilers.
 | Division | binary long division (floored `divMod`, truncated `quotRem`) |
 | GCD | binary (Stein) algorithm |
 | Modular exponentiation | square-and-multiply with reduction each step |
-| Primality | deterministic Miller-Rabin over fixed small witness bases |
+| Primality | Miller-Rabin over the fixed bases 2..37 (proven below 3.18e23), plus a strong Lucas test above that |
 
 String output follows the Basis convention of a leading `~` for negatives, so
 `toString` agrees character-for-character with `IntInf.toString`.
@@ -162,19 +162,19 @@ examples/
   sources.mlb
 test/
   harness.sml  shared assertion harness
-  test.sml     IntInf cross-check + goldens (1138 checks)
+  test.sml     IntInf cross-check + goldens (1163 checks)
   entry.sml / main.sml
 tools/polybuild  Poly/ML build wrapper
 ```
 
 ## Tests
 
-1138 deterministic checks: an `IntInf` cross-check of `add`/`sub`/`mul`/`~`/
+1163 deterministic checks: an `IntInf` cross-check of `add`/`sub`/`mul`/`~`/
 `abs`/`compare`/`divMod`/`quotRem`/`gcd` over a seeded random stream (including
 values well beyond `Int` range and negatives), `fromString`/`toString` round-
 trips in base 10 and radix 16/2, factorial goldens (20!, 50!, 100!), RSA-style
-`modpow` vectors, Miller-Rabin over known primes, composites, and Carmichael
-numbers (561, 1105, 1729, ...), integer roots (`isqrt`/`nthRoot` against an
+`modpow` vectors, primality over known primes, composites, and Carmichael
+numbers (561, 1105, 1729, ...) and the A014233 pseudoprimes, integer roots (`isqrt`/`nthRoot` against an
 `IntInf` oracle and exact powers), two's-complement bit operations and
 arithmetic shifts cross-checked against `IntInf`, and big-endian
 `toBytes`/`fromBytes` round-trips. Run `make all-tests` to verify identical

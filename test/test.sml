@@ -203,6 +203,34 @@ struct
                  (true, B.isProbablePrime (fromS "2305843009213693951", rounds))
       val () = Harness.checkBool "large composite 1000000007*1000000009"
                  (false, B.isProbablePrime (B.mul (fromS "1000000007", fromS "1000000009"), rounds))
+      (* OEIS A014233 terms 12 and 13: composites that are strong probable
+         primes to all twelve bases 2..37, so only the Lucas step rejects them *)
+      val psi12 = "318665857834031151167461"
+      val () = Harness.checkString "psi12 = 399165290221 * 798330580441"
+                 (psi12, B.toString (B.mul (fromS "399165290221", fromS "798330580441")))
+      val () = Harness.checkBool "composite psi12"
+                 (false, B.isProbablePrime (fromS psi12, rounds))
+      val () = Harness.checkBool "composite psi12, rounds above the table size"
+                 (false, B.isProbablePrime (fromS psi12, fromS "100000000000000000000"))
+      val () = Harness.checkBool "composite psi13"
+                 (false, B.isProbablePrime (fromS "3317044064679887385961981", rounds))
+      (* primes above the Lucas threshold must still be accepted *)
+      fun mersenne k = B.sub (B.pow (B.fromInt 2, B.fromInt k), B.fromInt 1)
+      val () = app (fn k =>
+                 Harness.checkBool ("prime 2^" ^ Int.toString k ^ "-1")
+                   (true, B.isProbablePrime (mersenne k, rounds))) [89, 107, 127, 521]
+      val () = Harness.checkBool "prime 2^255-19"
+                 (true, B.isProbablePrime
+                          (B.sub (B.pow (B.fromInt 2, B.fromInt 255), B.fromInt 19), rounds))
+      val () = app (fn k =>
+                 Harness.checkBool ("prime 10^24+" ^ Int.toString k)
+                   (true, B.isProbablePrime
+                            (B.add (B.pow (B.fromInt 10, B.fromInt 24), B.fromInt k), rounds)))
+                   [7, 49, 121, 177]
+      val () = Harness.checkBool "composite (2^89-1)^2"
+                 (false, B.isProbablePrime (B.mul (mersenne 89, mersenne 89), rounds))
+      val () = Harness.checkBool "composite (2^89-1)*(2^107-1)"
+                 (false, B.isProbablePrime (B.mul (mersenne 89, mersenne 107), rounds))
     in () end
 
   (* ---- integer roots ---- *)
@@ -254,6 +282,16 @@ struct
       val () = List.app nthExact [(3,2),(3,10),(4,7),(5,3),(7,2),(3,1000),(2,99)]
       val () = Harness.checkString "nthRoot(1,n)=n" ("12345", B.toString (B.nthRoot (1, B.fromInt 12345)))
       val () = Harness.checkString "nthRoot(3,0)" ("0", B.toString (B.nthRoot (3, B.fromInt 0)))
+      (* k at and past the bit length of n: the root is 1 as soon as n < 2^k *)
+      val two40 = B.pow (B.fromInt 2, B.fromInt 40)
+      val () = Harness.checkString "nthRoot(40,2^40)" ("2", B.toString (B.nthRoot (40, two40)))
+      val () = Harness.checkString "nthRoot(41,2^40)" ("1", B.toString (B.nthRoot (41, two40)))
+      val () = Harness.checkString "nthRoot(40,2^40-1)"
+                 ("1", B.toString (B.nthRoot (40, B.sub (two40, B.fromInt 1))))
+      val () = Harness.checkString "nthRoot(2,1)" ("1", B.toString (B.nthRoot (2, B.fromInt 1)))
+      val () = Harness.checkString "nthRoot(2,3)" ("1", B.toString (B.nthRoot (2, B.fromInt 3)))
+      val () = Harness.checkString "nthRoot(maxInt,5)"
+                 ("1", B.toString (B.nthRoot (valOf Int.maxInt, B.fromInt 5)))
       val () = Harness.checkRaises "isqrt(~1) raises" (fn () => B.isqrt (B.fromInt ~1))
       val () = Harness.checkRaises "nthRoot(0,n) raises" (fn () => B.nthRoot (0, B.fromInt 5))
       val () = Harness.checkRaises "nthRoot(2,~4) raises" (fn () => B.nthRoot (2, B.fromInt ~4))
